@@ -6,243 +6,125 @@
   <title>Ну, погоди! — Волк и яйца</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
     body {
       background: linear-gradient(to bottom, #0066cc 0%, #003366 100%);
       font-family: 'Courier New', monospace;
       color: #fff;
       overflow: hidden;
-      height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      touch-action: none;
     }
     #score {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      font-size: 20px;
-      background: rgba(0,0,0,0.3);
-      padding: 5px 15px;
-      border-radius: 20px;
-      border: 2px solid #fff;
+      position: absolute; top: 10px; left: 10px;
+      font-size: 18px; background: rgba(0,0,0,0.3);
+      padding: 5px 15px; border-radius: 20px; border: 2px solid #fff;
     }
+    #stage { transform-origin: top center; }
     #game {
       position: relative;
-      width: 400px;
-      height: 600px;
+      width: 400px; height: 600px;
       background: linear-gradient(to bottom, #222 0%, #444 100%);
-      border: 4px solid #888;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 0 30px rgba(0,0,0,0.5);
+      border: 4px solid #888; border-radius: 20px;
+      overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.5);
     }
     .wolf {
-      position: absolute;
-      bottom: 20px;
-      width: 90px;
-      height: 110px;
-      background: #4a4a4a;
-      border-radius: 15px 15px 5px 5px;
-      border: 2px solid #000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
+      position: absolute; bottom: 20px; width: 90px; height: 110px;
+      background: #4a4a4a; border-radius: 15px 15px 5px 5px; border: 2px solid #000;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       transition: left 0.1s;
     }
     .wolf::before {
-      content: '';
-      position: absolute;
-      top: 15px;
-      left: -5px;
-      width: 30px;
-      height: 40px;
-      background: #4a4a4a;
-      border-radius: 50% 0 0 50%;
-      border: 2px solid #000;
-      border-right: none;
+      content: ''; position: absolute; top: 15px; left: -5px;
+      width: 30px; height: 40px; background: #4a4a4a;
+      border-radius: 50% 0 0 50%; border: 2px solid #000; border-right: none;
     }
     .wolf-face {
-      width: 100%;
-      height: 45px;
-      background: #6a6a6a;
-      border-radius: 0 0 10px 10px;
-      border-top: 2px solid #000;
-      position: relative;
+      width: 100%; height: 45px; background: #6a6a6a;
+      border-radius: 0 0 10px 10px; border-top: 2px solid #000; position: relative;
     }
-    .eye {
-      position: absolute;
-      top: 8px;
-      width: 12px;
-      height: 12px;
-      background: #fff;
-      border-radius: 50%;
-      border: 2px solid #000;
-    }
+    .eye { position: absolute; top: 8px; width: 12px; height: 12px; background: #fff; border-radius: 50%; border: 2px solid #000; }
     .eye.left { left: 20px; }
     .eye.right { right: 20px; }
-    .pupil {
-      position: absolute;
-      top: 2px;
-      left: 4px;
-      width: 4px;
-      height: 4px;
-      background: #000;
-      border-radius: 50%;
-    }
-    .nose {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 10px;
-      background: #000;
-      border-radius: 50%;
-    }
-    .mouth {
-      position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 20px;
-      height: 8px;
-      border-bottom: 2px solid #000;
-      border-radius: 0 0 8px 8px;
-    }
+    .pupil { position: absolute; top: 2px; left: 4px; width: 4px; height: 4px; background: #000; border-radius: 50%; }
+    .nose { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 14px; height: 10px; background: #000; border-radius: 50%; }
+    .mouth { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 20px; height: 8px; border-bottom: 2px solid #000; border-radius: 0 0 8px 8px; }
     .egg {
-      position: absolute;
-      width: 28px;
-      height: 38px;
-      background: #fff;
-      border: 2px solid #000;
-      border-radius: 50% 50% 40% 40%;
-      animation: fall linear infinite;
+      position: absolute; width: 28px; height: 38px; background: #fff;
+      border: 2px solid #000; border-radius: 50% 50% 40% 40%;
     }
     .egg::after {
-      content: '';
-      position: absolute;
-      top: 8px;
-      left: 4px;
-      width: 8px;
-      height: 12px;
-      background: #f0f0f0;
-      border-radius: 50%;
+      content: ''; position: absolute; top: 8px; left: 4px;
+      width: 8px; height: 12px; background: #f0f0f0; border-radius: 50%;
     }
     .left-egg { left: 30px; top: -40px; }
     .right-egg { right: 30px; top: -40px; }
-    @keyframes fall {
-      to { top: 560px; }
-    }
-    .caught { animation: none !important; }
     #message {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 24px;
-      font-weight: bold;
-      color: #ff0;
-      text-shadow: 2px 2px #000;
-      display: none;
-      pointer-events: none;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 24px; font-weight: bold; color: #ff0; text-shadow: 2px 2px #000;
+      display: none; pointer-events: none;
     }
-    #controls {
-      position: absolute;
-      bottom: -70px;
-      display: flex;
-      gap: 20px;
-    }
+    #controls { display: flex; gap: 20px; margin-top: 16px; }
     .btn {
-      width: 70px;
-      height: 50px;
-      background: #ff4444;
-      border: 3px solid #000;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px #aa0000;
-      user-select: none;
-      touch-action: manipulation;
+      width: 90px; height: 56px; background: #ff4444; border: 3px solid #000;
+      border-radius: 12px; color: #fff; font-size: 16px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px #aa0000; user-select: none; touch-action: manipulation;
     }
     .btn:active { transform: translateY(4px); box-shadow: none; }
-    .btn.left { transform: rotate(20deg); }
-    .btn.right { transform: rotate(-20deg); }
     #overlay {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.8);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 10;
     }
-    #overlay h1 { font-size: 32px; margin-bottom: 20px; color: #ff0; text-shadow: 2px 2px #000; }
-    #overlay p { font-size: 18px; margin-bottom: 30px; color: #fff; }
-    #startBtn {
-      padding: 15px 40px;
-      font-size: 20px;
-      background: #ff4444;
-      color: #fff;
-      border: 3px solid #000;
-      border-radius: 12px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: bold;
-      box-shadow: 0 4px #aa0000;
+    #overlay h1 { font-size: 30px; margin-bottom: 16px; color: #ff0; text-shadow: 2px 2px #000; text-align: center; }
+    #overlay p { font-size: 18px; margin-bottom: 24px; color: #fff; text-align: center; }
+    #startBtn, #tg-btn {
+      padding: 14px 36px; font-size: 20px; color: #fff; border: 3px solid #000;
+      border-radius: 12px; font-family: inherit; font-weight: bold; cursor: pointer;
     }
-    #startBtn:active { transform: translateY(4px); box-shadow: none; }
-    #tg-btn {
-      margin-top: 20px;
-      padding: 10px 25px;
-      font-size: 16px;
-      background: #2481cc;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      display: none;
-    }
+    #startBtn { background: #ff4444; box-shadow: 0 4px #aa0000; }
+    #tg-btn { margin-top: 16px; font-size: 16px; background: #2481cc; display: none; }
   </style>
 </head>
 <body>
   <div id="score">Яйца: 0</div>
-  <div id="game">
-    <div class="wolf" id="wolf">
-      <div class="wolf-face">
-        <div class="eye left"><div class="pupil"></div></div>
-        <div class="eye right"><div class="pupil"></div></div>
-        <div class="nose"></div>
-        <div class="mouth"></div>
+  <div id="stage">
+    <div id="game">
+      <div class="wolf" id="wolf">
+        <div class="wolf-face">
+          <div class="eye left"><div class="pupil"></div></div>
+          <div class="eye right"><div class="pupil"></div></div>
+          <div class="nose"></div>
+          <div class="mouth"></div>
+        </div>
       </div>
+      <div class="egg left-egg" id="eggL"></div>
+      <div class="egg right-egg" id="eggR"></div>
+      <div id="message">Пропустил!</div>
     </div>
-    <div class="egg left-egg" id="eggL"></div>
-    <div class="egg right-egg" id="eggR"></div>
-    <div id="message">Пропустил!</div>
   </div>
   <div id="controls">
-    <div class="btn left" id="btnL">ЛЕВО</div>
-    <div class="btn right" id="btnR">ПРАВО</div>
+    <div class="btn" id="btnL">ЛЕВО</div>
+    <div class="btn" id="btnR">ПРАВО</div>
   </div>
   <div id="overlay">
-    <h1>НУ, ПОГОДИ!</h1>
-    <p>Ловите яйца, волк!</p>
+    <h1 id="ovTitle">НУ, ПОГОДИ!</h1>
+    <p id="ovText">Ловите яйца, волк!</p>
     <button id="startBtn">СТАРТ</button>
-    <button id="tg-btn">Открыть в Telegram</button>
+    <button id="tg-btn">Отправить результат</button>
   </div>
+
   <script>
     const tg = window.Telegram.WebApp;
-    tg.expand();
     tg.ready();
+    tg.expand();
 
+    const stage = document.getElementById('stage');
     const wolf = document.getElementById('wolf');
     const eggL = document.getElementById('eggL');
     const eggR = document.getElementById('eggR');
@@ -251,17 +133,26 @@
     const btnL = document.getElementById('btnL');
     const btnR = document.getElementById('btnR');
     const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovText = document.getElementById('ovText');
     const startBtn = document.getElementById('startBtn');
     const tgBtn = document.getElementById('tg-btn');
 
     let score = 0;
     let wolfX = 155;
     let gameRunning = false;
-    let spawnTimer;
+    let spawnTimer = null;
 
-    function setWolfPosition() {
-      wolf.style.left = wolfX + 'px';
+    // Подгоняем поле под экран телефона (игра 400x600 + кнопки)
+    function fitGame() {
+      const availH = window.innerHeight - 110;
+      const availW = window.innerWidth - 20;
+      stage.style.zoom = Math.min(1, availH / 600, availW / 400);
     }
+    window.addEventListener('resize', fitGame);
+    fitGame();
+
+    function setWolfPosition() { wolf.style.left = wolfX + 'px'; }
 
     function moveWolf(delta) {
       if (!gameRunning) return;
@@ -269,10 +160,12 @@
       setWolfPosition();
     }
 
-    btnL.addEventListener('mousedown', () => moveWolf(-10));
-    btnR.addEventListener('mousedown', () => moveWolf(10));
-    btnL.addEventListener('touchstart', (e) => { e.preventDefault(); moveWolf(-10); }, {passive:false});
-    btnR.addEventListener('touchstart', (e) => { e.preventDefault(); moveWolf(10); }, {passive:false});
+    // Касание и мышь: одно событие на кнопку, без дублей
+    function bindHold(el, delta) {
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); moveWolf(delta); });
+    }
+    bindHold(btnL, -12);
+    bindHold(btnR, 12);
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') moveWolf(-10);
@@ -283,27 +176,22 @@
       if (!gameRunning) return;
       const side = Math.random() < 0.5 ? 'left' : 'right';
       const egg = side === 'left' ? eggL : eggR;
-      egg.className = 'egg ' + (side === 'left' ? 'left-egg' : 'right-egg');
-      egg.classList.remove('caught');
-      egg.style.top = '-40px';
       egg.style.display = 'block';
+      egg.style.opacity = '1';
+      egg.style.top = '-40px';
 
-      let fallStart = Date.now();
-      let duration = 2200;
+      const fallStart = Date.now();
+      const duration = 2200;
       let falling = true;
 
       function animate() {
         if (!falling || !gameRunning) return;
-        let now = Date.now();
-        let elapsed = now - fallStart;
-        let progress = Math.min(elapsed / duration, 1);
-        let top = -40 + progress * 600;
-        egg.style.top = top + 'px';
-
+        const progress = Math.min((Date.now() - fallStart) / duration, 1);
+        egg.style.top = (-40 + progress * 600) + 'px';
         if (progress >= 1) {
           checkCatch(side, egg);
-          resetEgg(egg);
           falling = false;
+          setTimeout(() => { egg.style.display = 'none'; }, 300);
           return;
         }
         requestAnimationFrame(animate);
@@ -314,30 +202,18 @@
     function checkCatch(side, egg) {
       const eggRect = egg.getBoundingClientRect();
       const wolfRect = wolf.getBoundingClientRect();
-
       const wolfCenterX = wolfRect.left + wolfRect.width / 2;
       const sideCenter = side === 'left' ? wolfRect.left + 25 : wolfRect.right - 25;
       const eggCenterX = eggRect.left + eggRect.width / 2;
 
       if (Math.abs(wolfCenterX - sideCenter) < 45 && Math.abs(wolfCenterX - eggCenterX) < 30) {
         score++;
-        scoreEl.textContent = 'Яйца: ' + score;
-        egg.classList.add('caught');
         egg.style.opacity = '0.5';
       } else {
         showMessage('Пропустил!');
         if (score > 0) score--;
-        scoreEl.textContent = 'Яйца: ' + score;
       }
-    }
-
-    function resetEgg(egg) {
-      setTimeout(() => {
-        if (gameRunning) {
-          egg.style.display = 'none';
-          spawnEgg();
-        }
-      }, 400);
+      scoreEl.textContent = 'Яйца: ' + score;
     }
 
     function showMessage(text) {
@@ -352,6 +228,7 @@
       wolfX = 155;
       setWolfPosition();
       gameRunning = true;
+      tgBtn.style.display = 'none';
       overlay.style.display = 'none';
       eggL.style.display = 'none';
       eggR.style.display = 'none';
@@ -363,20 +240,25 @@
       gameRunning = false;
       clearInterval(spawnTimer);
       overlay.style.display = 'flex';
-      overlay.querySelector('h1').textContent = 'Игра окончена!';
-      overlay.querySelector('p').textContent = 'Вы поймали ' + score + ' яиц';
+      ovTitle.textContent = 'Игра окончена!';
+      ovText.textContent = 'Вы поймали ' + score + ' яиц';
       startBtn.textContent = 'ИГРАТЬ СНОВА';
       tgBtn.style.display = 'inline-block';
     }
 
-    startBtn.addEventListener('click', () => {
-      if (gameRunning) endGame();
-      else startGame();
-    });
+    startBtn.addEventListener('click', () => startGame());
+    startBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
 
     tgBtn.addEventListener('click', () => {
-      tg.sendData(JSON.stringify({action: 'game_over', score: score}));
+      try {
+        tg.sendData(JSON.stringify({ action: 'game_over', score: score }));
+      } catch (e) {}
       tg.close();
+    });
+
+    // Во время игры кнопка «СТАРТ» превращается в паузу: поверх поля показываем оверлей
+    document.getElementById('game').addEventListener('dblclick', () => {
+      if (gameRunning) endGame();
     });
 
     setWolfPosition();
